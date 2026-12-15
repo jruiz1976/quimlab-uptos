@@ -196,7 +196,7 @@ modulo_activo = st.radio(
 )
 st.divider()
 
-with tab_guia:
+if modulo_activo == '📖 Guía y Teoría':
     st.subheader('Manual Teórico-Práctico de Química General — UPTOS')
     st.markdown('Bienvenido a **QuimLab I**, desarrollado para la **UPTOS "Clodosbaldo Russián"** por el **Licenciado Jesús Martín Ruiz González**.')
     with st.expander('📘 1. Tabla Periódica y Enlace Químico', expanded=False):
@@ -224,7 +224,7 @@ with tab_guia:
         3. **Unidad 3:** Calcula cuántos mL de `HCl` comercial (37%, d=1.19 g/mL) necesitas para `250 mL` a `0.5 M`.
         ''')
 
-with tab_tp:
+elif modulo_activo == '⚛️ U1: Tabla
     st.subheader('Tabla Periódica Interactiva y Enlace Químico')
     fig_tp = go.Figure()
     for cat in df_elem['Categoria'].unique():
@@ -274,7 +274,7 @@ with tab_tp:
         else:
             st.success(f'⚖️ **ENLACE COVALENTE APOLAR (ΔEN = {den:.2f} < 0.4):** Compartición equitativa.')
 
-with tab_esteq:
+elif modulo_activo == '⚖️ U2:
     st.subheader('Calculadora de Masa Molar y Reactivo Limitante')
     cm1, cm2 = st.columns(2)
     with cm1:
@@ -337,7 +337,8 @@ with tab_esteq:
     fig_rl = px.bar(df_b, x='Especie', y='Gramos', color='Estado', title='Balance de Masa<br><sub>Lic. Jesús Martín Ruiz González</sub>')
     st.plotly_chart(fig_rl, use_container_width=True)
 
-with tab_sol:
+
+	elif modulo_activo == '🧪 U3: Soluciones y Diluciones (IUPAC)':
     st.subheader('Preparación de Soluciones y Diluciones (Nomenclatura IUPAC)')
     st.caption('Alineado al Libro Verde de la IUPAC: Se emplea Concentración Molar / de Cantidad de Sustancia (c, en mol/L) en lugar de los términos obsoletos "molaridad" y "normalidad".')
     
