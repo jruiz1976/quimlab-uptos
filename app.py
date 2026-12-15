@@ -27,53 +27,134 @@ st.sidebar.info(
     '*Software Educativo de Química General*'
 )
 
-# --- ELEMENTOS QUÍMICOS PRINCIPALES (IUPAC + PAULING) ---
-elementos_data = [
-    (1, 'H', 'Hidrógeno', 1.008, 1, 1, 'No metal', 2.20, '1s1'),
-    (2, 'He', 'Helio', 4.003, 18, 1, 'Gas noble', None, '1s2'),
-    (3, 'Li', 'Litio', 6.940, 1, 2, 'Metal alcalino', 0.98, '[He] 2s1'),
-    (4, 'Be', 'Berilio', 9.012, 2, 2, 'Metal alcalinotérreo', 1.57, '[He] 2s2'),
-    (5, 'B', 'Boro', 10.810, 13, 2, 'Metaloide', 2.04, '[He] 2s2 2p1'),
-    (6, 'C', 'Carbono', 12.011, 14, 2, 'No metal', 2.55, '[He] 2s2 2p2'),
-    (7, 'N', 'Nitrógeno', 14.007, 15, 2, 'No metal', 3.04, '[He] 2s2 2p3'),
-    (8, 'O', 'Oxígeno', 15.999, 16, 2, 'No metal', 3.44, '[He] 2s2 2p4'),
-    (9, 'F', 'Flúor', 18.998, 17, 2, 'Halógeno', 3.98, '[He] 2s2 2p5'),
-    (10, 'Ne', 'Neón', 20.180, 18, 2, 'Gas noble', None, '[He] 2s2 2p6'),
-    (11, 'Na', 'Sodio', 22.990, 1, 3, 'Metal alcalino', 0.93, '[Ne] 3s1'),
-    (12, 'Mg', 'Magnesio', 24.305, 2, 3, 'Metal alcalinotérreo', 1.31, '[Ne] 3s2'),
-    (13, 'Al', 'Aluminio', 26.982, 13, 3, 'Otros metales', 1.61, '[Ne] 3s2 3p1'),
-    (14, 'Si', 'Silicio', 28.085, 14, 3, 'Metaloide', 1.90, '[Ne] 3s2 3p2'),
-    (15, 'P', 'Fósforo', 30.974, 15, 3, 'No metal', 2.19, '[Ne] 3s2 3p3'),
-    (16, 'S', 'Azufre', 32.060, 16, 3, 'No metal', 2.58, '[Ne] 3s2 3p4'),
-    (17, 'Cl', 'Cloro', 35.450, 17, 3, 'Halógeno', 3.16, '[Ne] 3s2 3p5'),
-    (18, 'Ar', 'Argón', 39.948, 18, 3, 'Gas noble', None, '[Ne] 3s2 3p6'),
-    (19, 'K', 'Potasio', 39.098, 1, 4, 'Metal alcalino', 0.82, '[Ar] 4s1'),
-    (20, 'Ca', 'Calcio', 40.078, 2, 4, 'Metal alcalinotérreo', 1.00, '[Ar] 4s2'),
-    (24, 'Cr', 'Cromo', 51.996, 6, 4, 'Metal de transición', 1.66, '[Ar] 3d5 4s1'),
-    (25, 'Mn', 'Manganeso', 54.938, 7, 4, 'Metal de transición', 1.55, '[Ar] 3d5 4s2'),
-    (26, 'Fe', 'Hierro', 55.845, 8, 4, 'Metal de transición', 1.83, '[Ar] 3d6 4s2'),
-    (27, 'Co', 'Cobalto', 58.933, 9, 4, 'Metal de transición', 1.88, '[Ar] 3d7 4s2'),
-    (28, 'Ni', 'Níquel', 58.693, 10, 4, 'Metal de transición', 1.91, '[Ar] 3d8 4s2'),
-    (29, 'Cu', 'Cobre', 63.546, 11, 4, 'Metal de transición', 1.90, '[Ar] 3d10 4s1'),
-    (30, 'Zn', 'Zinc', 65.380, 12, 4, 'Metal de transición', 1.65, '[Ar] 3d10 4s2'),
-    (33, 'As', 'Arsénico', 74.922, 15, 4, 'Metaloide', 2.18, '[Ar] 3d10 4s2 4p3'),
-    (35, 'Br', 'Bromo', 79.904, 17, 4, 'Halógeno', 2.96, '[Ar] 3d10 4s2 4p5'),
-    (36, 'Kr', 'Kriptón', 83.798, 18, 4, 'Gas noble', 3.00, '[Ar] 3d10 4s2 4p6'),
-    (38, 'Sr', 'Estroncio', 87.620, 2, 5, 'Metal alcalinotérreo', 0.95, '[Kr] 5s2'),
-    (47, 'Ag', 'Plata', 107.870, 11, 5, 'Metal de transición', 1.93, '[Kr] 4d10 5s1'),
-    (50, 'Sn', 'Estaño', 118.710, 14, 5, 'Otros metales', 1.96, '[Kr] 4d10 5s2 5p2'),
-    (53, 'I', 'Yodo', 126.900, 17, 5, 'Halógeno', 2.66, '[Kr] 4d10 5s2 5p5'),
-    (54, 'Xe', 'Xenón', 131.290, 18, 5, 'Gas noble', 2.60, '[Kr] 4d10 5s2 5p6'),
-    (56, 'Ba', 'Bario', 137.330, 2, 6, 'Metal alcalinotérreo', 0.89, '[Xe] 6s2'),
-    (78, 'Pt', 'Platino', 195.080, 10, 6, 'Metal de transición', 2.28, '[Xe] 4f14 5d9 6s1'),
-    (79, 'Au', 'Oro', 196.970, 11, 6, 'Metal de transición', 2.54, '[Xe] 4f14 5d10 6s1'),
-    (80, 'Hg', 'Mercurio', 200.590, 12, 6, 'Metal de transición', 2.00, '[Xe] 4f14 5d10 6s2'),
-    (82, 'Pb', 'Plomo', 207.200, 14, 6, 'Otros metales', 2.33, '[Xe] 4f14 5d10 6s2 6p2'),
-    (92, 'U', 'Uranio', 238.030, 6, 7, 'Actínido', 1.38, '[Rn] 5f3 6d1 7s2')
-]
+# Tabla Periódica completa (118 elementos IUPAC) en formato compacto
+raw_tp = """1|H|Hidrógeno|1.008|1|1|No metal|2.20|1s1
+2|He|Helio|4.003|18|1|Gas noble|0|1s2
+3|Li|Litio|6.940|1|2|Metal alcalino|0.98|[He] 2s1
+4|Be|Berilio|9.012|2|2|Metal alcalinotérreo|1.57|[He] 2s2
+5|B|Boro|10.810|13|2|Metaloide|2.04|[He] 2s2 2p1
+6|C|Carbono|12.011|14|2|No metal|2.55|[He] 2s2 2p2
+7|N|Nitrógeno|14.007|15|2|No metal|3.04|[He] 2s2 2p3
+8|O|Oxígeno|15.999|16|2|No metal|3.44|[He] 2s2 2p4
+9|F|Flúor|18.998|17|2|Halógeno|3.98|[He] 2s2 2p5
+10|Ne|Neón|20.180|18|2|Gas noble|0|[He] 2s2 2p6
+11|Na|Sodio|22.990|1|3|Metal alcalino|0.93|[Ne] 3s1
+12|Mg|Magnesio|24.305|2|3|Metal alcalinotérreo|1.31|[Ne] 3s2
+13|Al|Aluminio|26.982|13|3|Otros metales|1.61|[Ne] 3s2 3p1
+14|Si|Silicio|28.085|14|3|Metaloide|1.90|[Ne] 3s2 3p2
+15|P|Fósforo|30.974|15|3|No metal|2.19|[Ne] 3s2 3p3
+16|S|Azufre|32.060|16|3|No metal|2.58|[Ne] 3s2 3p4
+17|Cl|Cloro|35.450|17|3|Halógeno|3.16|[Ne] 3s2 3p5
+18|Ar|Argón|39.948|18|3|Gas noble|0|[Ne] 3s2 3p6
+19|K|Potasio|39.098|1|4|Metal alcalino|0.82|[Ar] 4s1
+20|Ca|Calcio|40.078|2|4|Metal alcalinotérreo|1.00|[Ar] 4s2
+21|Sc|Escandio|44.956|3|4|Metal de transición|1.36|[Ar] 3d1 4s2
+22|Ti|Titanio|47.867|4|4|Metal de transición|1.54|[Ar] 3d2 4s2
+23|V|Vanadio|50.942|5|4|Metal de transición|1.63|[Ar] 3d3 4s2
+24|Cr|Cromo|51.996|6|4|Metal de transición|1.66|[Ar] 3d5 4s1
+25|Mn|Manganeso|54.938|7|4|Metal de transición|1.55|[Ar] 3d5 4s2
+26|Fe|Hierro|55.845|8|4|Metal de transición|1.83|[Ar] 3d6 4s2
+27|Co|Cobalto|58.933|9|4|Metal de transición|1.88|[Ar] 3d7 4s2
+28|Ni|Níquel|58.693|10|4|Metal de transición|1.91|[Ar] 3d8 4s2
+29|Cu|Cobre|63.546|11|4|Metal de transición|1.90|[Ar] 3d10 4s1
+30|Zn|Zinc|65.380|12|4|Metal de transición|1.65|[Ar] 3d10 4s2
+31|Ga|Galio|69.723|13|4|Otros metales|1.81|[Ar] 3d10 4s2 4p1
+32|Ge|Germanio|72.630|14|4|Metaloide|2.01|[Ar] 3d10 4s2 4p2
+33|As|Arsénico|74.922|15|4|Metaloide|2.18|[Ar] 3d10 4s2 4p3
+34|Se|Selenio|78.971|16|4|No metal|2.55|[Ar] 3d10 4s2 4p4
+35|Br|Bromo|79.904|17|4|Halógeno|2.96|[Ar] 3d10 4s2 4p5
+36|Kr|Kriptón|83.798|18|4|Gas noble|3.00|[Ar] 3d10 4s2 4p6
+37|Rb|Rubidio|85.468|1|5|Metal alcalino|0.82|[Kr] 5s1
+38|Sr|Estroncio|87.620|2|5|Metal alcalinotérreo|0.95|[Kr] 5s2
+39|Y|Itrio|88.906|3|5|Metal de transición|1.22|[Kr] 4d1 5s2
+40|Zr|Circonio|91.224|4|5|Metal de transición|1.33|[Kr] 4d2 5s2
+41|Nb|Niobio|92.906|5|5|Metal de transición|1.60|[Kr] 4d4 5s1
+42|Mo|Molibdeno|95.950|6|5|Metal de transición|2.16|[Kr] 4d5 5s1
+43|Tc|Tecnecio|98.000|7|5|Metal de transición|1.90|[Kr] 4d5 5s2
+44|Ru|Rutenio|101.070|8|5|Metal de transición|2.20|[Kr] 4d7 5s1
+45|Rh|Rodio|102.910|9|5|Metal de transición|2.28|[Kr] 4d8 5s1
+46|Pd|Paladio|106.420|10|5|Metal de transición|2.20|[Kr] 4d10
+47|Ag|Plata|107.870|11|5|Metal de transición|1.93|[Kr] 4d10 5s1
+48|Cd|Cadmio|112.410|12|5|Metal de transición|1.69|[Kr] 4d10 5s2
+49|In|Indio|114.820|13|5|Otros metales|1.78|[Kr] 4d10 5s2 5p1
+50|Sn|Estaño|118.710|14|5|Otros metales|1.96|[Kr] 4d10 5s2 5p2
+51|Sb|Antimonio|121.760|15|5|Metaloide|2.05|[Kr] 4d10 5s2 5p3
+52|Te|Telurio|127.600|16|5|Metaloide|2.10|[Kr] 4d10 5s2 5p4
+53|I|Yodo|126.900|17|5|Halógeno|2.66|[Kr] 4d10 5s2 5p5
+54|Xe|Xenón|131.290|18|5|Gas noble|2.60|[Kr] 4d10 5s2 5p6
+55|Cs|Cesio|132.910|1|6|Metal alcalino|0.79|[Xe] 6s1
+56|Ba|Bario|137.330|2|6|Metal alcalinotérreo|0.89|[Xe] 6s2
+57|La|Lantano|138.910|3|9|Lantánido|1.10|[Xe] 5d1 6s2
+58|Ce|Cerio|140.120|4|9|Lantánido|1.12|[Xe] 4f1 5d1 6s2
+59|Pr|Praseodimio|140.910|5|9|Lantánido|1.13|[Xe] 4f3 6s2
+60|Nd|Neodimio|144.240|6|9|Lantánido|1.14|[Xe] 4f4 6s2
+61|Pm|Prometio|145.000|7|9|Lantánido|1.13|[Xe] 4f5 6s2
+62|Sm|Samario|150.360|8|9|Lantánido|1.17|[Xe] 4f6 6s2
+63|Eu|Europio|151.960|9|9|Lantánido|1.20|[Xe] 4f7 6s2
+64|Gd|Gadolinio|157.250|10|9|Lantánido|1.20|[Xe] 4f7 5d1 6s2
+65|Tb|Terbio|158.930|11|9|Lantánido|1.10|[Xe] 4f9 6s2
+66|Dy|Disprosio|162.500|12|9|Lantánido|1.22|[Xe] 4f10 6s2
+67|Ho|Holmio|164.930|13|9|Lantánido|1.23|[Xe] 4f11 6s2
+68|Er|Erbio|167.260|14|9|Lantánido|1.24|[Xe] 4f12 6s2
+69|Tm|Tulio|168.930|15|9|Lantánido|1.25|[Xe] 4f13 6s2
+70|Yb|Iterbio|173.050|16|9|Lantánido|1.10|[Xe] 4f14 6s2
+71|Lu|Lutecio|174.970|17|9|Lantánido|1.27|[Xe] 4f14 5d1 6s2
+72|Hf|Hafnio|178.490|4|6|Metal de transición|1.30|[Xe] 4f14 5d2 6s2
+73|Ta|Tantalio|180.950|5|6|Metal de transición|1.50|[Xe] 4f14 5d3 6s2
+74|W|Wolframio|183.840|6|6|Metal de transición|2.36|[Xe] 4f14 5d4 6s2
+75|Re|Renio|186.210|7|6|Metal de transición|1.90|[Xe] 4f14 5d5 6s2
+76|Os|Osmio|190.230|8|6|Metal de transición|2.20|[Xe] 4f14 5d6 6s2
+77|Ir|Iridio|192.220|9|6|Metal de transición|2.20|[Xe] 4f14 5d7 6s2
+78|Pt|Platino|195.080|10|6|Metal de transición|2.28|[Xe] 4f14 5d9 6s1
+79|Au|Oro|196.970|11|6|Metal de transición|2.54|[Xe] 4f14 5d10 6s1
+80|Hg|Mercurio|200.590|12|6|Metal de transición|2.00|[Xe] 4f14 5d10 6s2
+81|Tl|Talio|204.380|13|6|Otros metales|1.62|[Xe] 4f14 5d10 6s2 6p1
+82|Pb|Plomo|207.200|14|6|Otros metales|2.33|[Xe] 4f14 5d10 6s2 6p2
+83|Bi|Bismuto|208.980|15|6|Otros metales|2.02|[Xe] 4f14 5d10 6s2 6p3
+84|Po|Polonio|209.000|16|6|Metaloide|2.00|[Xe] 4f14 5d10 6s2 6p4
+85|At|Astato|210.000|17|6|Halógeno|2.20|[Xe] 4f14 5d10 6s2 6p5
+86|Rn|Radón|222.000|18|6|Gas noble|2.20|[Xe] 4f14 5d10 6s2 6p6
+87|Fr|Francio|223.000|1|7|Metal alcalino|0.70|[Rn] 7s1
+88|Ra|Radio|226.000|2|7|Metal alcalinotérreo|0.90|[Rn] 7s2
+89|Ac|Actinio|227.000|3|10|Actínido|1.10|[Rn] 6d1 7s2
+90|Th|Torio|232.040|4|10|Actínido|1.30|[Rn] 6d2 7s2
+91|Pa|Protactinio|231.040|5|10|Actínido|1.50|[Rn] 5f2 6d1 7s2
+92|U|Uranio|238.030|6|10|Actínido|1.38|[Rn] 5f3 6d1 7s2
+93|Np|Neptunio|237.000|7|10|Actínido|1.36|[Rn] 5f4 6d1 7s2
+94|Pu|Plutonio|244.000|8|10|Actínido|1.28|[Rn] 5f6 7s2
+95|Am|Americio|243.000|9|10|Actínido|1.13|[Rn] 5f7 7s2
+96|Cm|Curio|247.000|10|10|Actínido|1.28|[Rn] 5f7 6d1 7s2
+97|Bk|Berkelio|247.000|11|10|Actínido|1.30|[Rn] 5f9 7s2
+98|Cf|Californio|251.000|12|10|Actínido|1.30|[Rn] 5f10 7s2
+99|Es|Einstenio|252.000|13|10|Actínido|1.30|[Rn] 5f11 7s2
+100|Fm|Fermio|257.000|14|10|Actínido|1.30|[Rn] 5f12 7s2
+101|Md|Mendelevio|258.000|15|10|Actínido|1.30|[Rn] 5f13 7s2
+102|No|Nobelio|259.000|16|10|Actínido|1.30|[Rn] 5f14 7s2
+103|Lr|Lawrencio|266.000|17|10|Actínido|1.30|[Rn] 5f14 7s2 7p1
+104|Rf|Rutherfordio|267.000|4|7|Metal de transición|0|[Rn] 5f14 6d2 7s2
+105|Db|Dubnio|268.000|5|7|Metal de transición|0|[Rn] 5f14 6d3 7s2
+106|Sg|Seaborgio|269.000|6|7|Metal de transición|0|[Rn] 5f14 6d4 7s2
+107|Bh|Bohrio|270.000|7|7|Metal de transición|0|[Rn] 5f14 6d5 7s2
+108|Hs|Hassio|277.000|8|7|Metal de transición|0|[Rn] 5f14 6d6 7s2
+109|Mt|Meitnerio|278.000|9|7|Propiedades desconocidas|0|[Rn] 5f14 6d7 7s2
+110|Ds|Darmstadtio|281.000|10|7|Propiedades desconocidas|0|[Rn] 5f14 6d9 7s1
+111|Rg|Roentgenio|282.000|11|7|Propiedades desconocidas|0|[Rn] 5f14 6d10 7s1
+112|Cn|Copernicio|285.000|12|7|Metal de transición|0|[Rn] 5f14 6d10 7s2
+113|Nh|Nihonio|286.000|13|7|Propiedades desconocidas|0|[Rn] 5f14 6d10 7s2 7p1
+114|Fl|Flerovio|289.000|14|7|Otros metales|0|[Rn] 5f14 6d10 7s2 7p2
+115|Mc|Moscovio|290.000|15|7|Propiedades desconocidas|0|[Rn] 5f14 6d10 7s2 7p3
+116|Lv|Livermorio|293.000|16|7|Propiedades desconocidas|0|[Rn] 5f14 6d10 7s2 7p4
+117|Ts|Teneso|294.000|17|7|Propiedades desconocidas|0|[Rn] 5f14 6d10 7s2 7p5
+118|Og|Oganesón|294.000|18|7|Propiedades desconocidas|0|[Rn] 5f14 6d10 7s2 7p6"""
+
+filas_tp = []
+for linea in raw_tp.strip().split('\n'):
+    p = linea.split('|')
+    en_val = float(p[7]) if float(p[7]) > 0 else None
+    filas_tp.append((int(p[0]), p[1], p[2], float(p[3]), int(p[4]), int(p[5]), p[6], en_val, p[8]))
 
 df_elem = pd.DataFrame(
-    elementos_data,
+    filas_tp,
     columns=['Z', 'Simbolo', 'Nombre', 'Masa_Atomica', 'Grupo', 'Periodo', 'Categoria', 'Electronegatividad', 'Configuracion']
 )
 df_elem['Etiqueta'] = df_elem['Z'].astype(str) + ' - ' + df_elem['Simbolo'] + ' (' + df_elem['Nombre'] + ')'
