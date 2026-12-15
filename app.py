@@ -231,9 +231,9 @@ with tab_tp:
             customdata=np.stack((sub['Z'], sub['Nombre'], sub['Masa_Atomica'], sub['Electronegatividad'].fillna(0)), axis=-1),
             hovertemplate='<b>%{customdata[1]} (%{text})</b><br>Z: %{customdata[0]}<br>Masa: %{customdata[2]} g/mol<br>Electronegatividad: %{customdata[3]}<extra></extra>'
         ))
-    fig_tp.update_yaxes(autorange='reversed', tickvals=list(range(1, 8)), title='Período')
+    fig_tp.update_yaxes(    fig_tp.update_yaxes(autorange='reversed', tickvals=[1,2,3,4,5,6,7,9,10], ticktext=['1','2','3','4','5','6','7','Lant.','Act.'], title='Período')
     fig_tp.update_xaxes(tickvals=list(range(1, 19)), title='Grupo')
-    fig_tp.update_layout(title='Elementos Químicos Principales<br><sub>UPTOS "Clodosbaldo Russián" | Lic. Jesús Martín Ruiz González</sub>', height=420)
+    fig_tp.update_layout(title='Tabla Periódica Completa (118 Elementos IUPAC)<br><sub>UPTOS "Clodosbaldo Russián" | Lic. Jesús Martín Ruiz González</sub>', height=520)
     st.plotly_chart(fig_tp, use_container_width=True)
 
     el_sel = st.selectbox('Ficha Técnica del Elemento:', df_elem['Etiqueta'], index=10)
