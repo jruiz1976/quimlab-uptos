@@ -224,7 +224,7 @@ if modulo_activo == '📖 Guía y Teoría':
         3. **Unidad 3:** Calcula cuántos mL de `HCl` comercial (37%, d=1.19 g/mL) necesitas para `250 mL` a `0.5 M`.
         ''')
 
-elif modulo_activo == '⚛️ U1: Tabla
+elif modulo_activo == '⚛️ U1: Tabla Periódica y Enlaces':
     st.subheader('Tabla Periódica Interactiva y Enlace Químico')
     fig_tp = go.Figure()
     for cat in df_elem['Categoria'].unique():
@@ -274,7 +274,7 @@ elif modulo_activo == '⚛️ U1: Tabla
         else:
             st.success(f'⚖️ **ENLACE COVALENTE APOLAR (ΔEN = {den:.2f} < 0.4):** Compartición equitativa.')
 
-elif modulo_activo == '⚖️ U2:
+elif modulo_activo == '⚖️ U2: Estequiometría y Reactivo Limitante':
     st.subheader('Calculadora de Masa Molar y Reactivo Limitante')
     cm1, cm2 = st.columns(2)
     with cm1:
