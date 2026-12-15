@@ -252,64 +252,78 @@ with tab_esteq:
     st.plotly_chart(fig_rl, use_container_width=True)
 
 with tab_sol:
-    st.subheader('Preparación de Soluciones y Diluciones')
-    op = st.radio('Operación:', ['Concentración (M, N, %)', 'Preparar desde Sólido', 'Dilución y Ácidos Comerciales'], horizontal=True)
-    if op == 'Concentración (M, N, %)':
-        c1, c2, c3 = st.columns(3)
+    st.subheader('Preparación de Soluciones y Diluciones (Nomenclatura IUPAC)')
+    st.caption('Alineado al Libro Verde de la IUPAC: Se emplea Concentración Molar / de Cantidad de Sustancia (c, en mol/L) en lugar de los términos obsoletos "molaridad" y "normalidad".')
+    
+    op = st.radio(
+        'Operación de Laboratorio:', 
+        ['1. Concentración Molar (c) y Fracción Másica', '2. Preparar desde Reactivo Sólido', '3. Dilución (c1·V1 = c2·V2) y Reactivos Comerciales'], 
+        horizontal=True
+    )
+    
+    if op == '1. Concentración Molar (c) y Fracción Másica':
+        c1, c2 = st.columns(2)
         with c1:
-            fs = st.text_input('Soluto:', value='NaOH', key='sf1')
-            gs = st.number_input('Gramos soluto:', 0.01, 1000.0, 20.0)
+            fs = st.text_input('Fórmula del soluto:', value='NaOH', key='sf1')
+            gs = st.number_input('Masa de soluto (g):', 0.01, 1000.0, 20.0)
         with c2:
-            vml = st.number_input('Volumen solución (mL):', 1.0, 5000.0, 500.0)
-            den_s = st.number_input('Densidad (g/mL):', 0.5, 3.0, 1.02)
-        with c3:
-            eq = st.number_input('Equivalentes (θ):', 1, 6, 1)
+            vml = st.number_input('Volumen de solución (mL):', 1.0, 5000.0, 500.0)
+            den_s = st.number_input('Densidad de la solución (g/mL):', 0.5, 3.0, 1.02)
+            
         cs, es = analizar_formula(fs)
         if es:
             st.error(es)
         else:
             mms = sum(masas_dict[e] * n for e, n in cs.items())
-            mol_s = (gs / mms) / (vml / 1000.0)
+            n_soluto = gs / mms
+            conc_c = n_soluto / (vml / 1000.0)
+            conc_masica = gs / (vml / 1000.0)
+            frac_masica = (gs / (vml * den_s)) * 100.0
+            
             m1, m2, m3, m4 = st.columns(4)
-            m1.metric('Molaridad (M)', f'{mol_s:.4f} M')
-            m2.metric('Normalidad (N)', f'{(mol_s * eq):.4f} N')
-            m3.metric('% m/v', f'{((gs / vml) * 100):.2f} %')
-            m4.metric('% m/m', f'{((gs / (vml * den_s)) * 100):.2f} %')
-    elif op == 'Preparar desde Sólido':
+            m1.metric('Cantidad de Sustancia (n)', f'{n_soluto:.4f} mol')
+            m2.metric('Concentración Molar (c)', f'{conc_c:.4f} mol/L')
+            m3.metric('Concentración Másica (γ)', f'{conc_masica:.2f} g/L')
+            m4.metric('Fracción Másica (% m/m)', f'{frac_masica:.2f} %')
+            
+    elif op == '2. Preparar desde Reactivo Sólido':
         c1, c2, c3 = st.columns(3)
         with c1:
             fp = st.text_input('Reactivo sólido:', value='Na2CO3', key='sf2')
         with c2:
-            md = st.number_input('Molaridad deseada (M):', 0.001, 10.0, 0.25)
+            cd = st.number_input('Concentración molar deseada c (mol/L):', 0.001, 10.0, 0.25)
         with c3:
-            vd = st.number_input('Volumen balón (mL):', 10.0, 5000.0, 250.0)
+            vd = st.number_input('Volumen del balón aforado (mL):', 10.0, 5000.0, 250.0)
+            
         cp, ep = analizar_formula(fp)
         if ep:
             st.error(ep)
         else:
             mmp = sum(masas_dict[e] * n for e, n in cp.items())
-            g_req = md * (vd / 1000.0) * mmp
-            st.success(f'⚖️ Pesa **{g_req:.3f} g** de **{fp}**, disuelve y enrasa a **{vd:.0f} mL**.')
+            g_req = cd * (vd / 1000.0) * mmp
+            st.success(f'⚖️ **Procedimiento IUPAC:** Pesa **{g_req:.3f} g** de **{fp}** (M = {mmp:.3f} g/mol), disuelve en agua destilada y enrasa a **{vd:.0f} mL**.')
+            
     else:
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             fa = st.text_input('Reactivo comercial:', value='HCl', key='sf3')
         with c2:
-            pur = st.number_input('Pureza (% m/m):', 1.0, 100.0, 37.0)
+            pur = st.number_input('Fracción másica (% m/m):', 1.0, 100.0, 37.0)
         with c3:
             da = st.number_input('Densidad (g/mL):', 0.5, 3.0, 1.19)
         with c4:
-            mo = st.number_input('Molaridad objetivo (M):', 0.01, 15.0, 0.5)
-        vo = st.number_input('Volumen a preparar (mL):', 10.0, 5000.0, 250.0)
+            co = st.number_input('Concentración objetivo c2 (mol/L):', 0.01, 15.0, 0.5)
+        vo = st.number_input('Volumen a preparar V2 (mL):', 10.0, 5000.0, 250.0)
+        
         ca, ea = analizar_formula(fa)
         if ea:
             st.error(ea)
         else:
             mma = sum(masas_dict[e] * n for e, n in ca.items())
-            mf = (pur * da * 10.0) / mma
-            vp = (mo * vo) / mf
-            st.metric('Molaridad del Frasco Concentrado', f'{mf:.2f} M')
-            st.warning(f'⚠️ Mide **{vp:.2f} mL** de **{fa}** concentrado y agrégalos **sobre agua destilada** hasta completar **{vo:.0f} mL**.')
+            cf = (pur * da * 10.0) / mma
+            vp = (co * vo) / cf
+            st.metric('Concentración Molar del Frasco (c1)', f'{cf:.2f} mol/L')
+            st.warning(f'⚠️ **Seguridad en Laboratorio UPTOS:** Mide **{vp:.2f} mL** de **{fa}** concentrado bajo campana y agrégalos **sobre agua destilada** hasta completar **{vo:.0f} mL**.')
 
 st.divider()
 st.caption('© 2026 QuimLab I | 🏛️ **UPTOS "Clodosbaldo Russián"** | Autoría: **Licenciado Jesús Martín Ruiz González**')
