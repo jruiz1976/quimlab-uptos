@@ -179,3 +179,137 @@ with tab_tp:
         den = abs(float(ea['Electronegatividad']) - float(eb['Electronegatividad']))
         m1, m2, m3 = st.columns(3)
         m1.metric(f"Electronegatividad {ea['Simbolo']}", f"{ea['Electronegatividad']}")
+        m2.metric(f"Electronegatividad {eb['Simbolo']}", f"{eb['Electronegatividad']}")
+        m3.metric('Diferencia (ΔEN)', f"{den:.2f}")
+        if den >= 1.7:
+            st.error(f'🧲 **ENLACE IÓNICO (ΔEN = {den:.2f} ≥ 1.7):** Transferencia completa de electrones.')
+        elif den >= 0.4:
+            st.warning(f'💧 **ENLACE COVALENTE POLAR (0.4 ≤ ΔEN = {den:.2f} < 1.7):** Compartición desigual.')
+        else:
+            st.success(f'⚖️ **ENLACE COVALENTE APOLAR (ΔEN = {den:.2f} < 0.4):** Compartición equitativa.')
+
+with tab_esteq:
+    st.subheader('Calculadora de Masa Molar y Reactivo Limitante')
+    cm1, cm2 = st.columns(2)
+    with cm1:
+        form_in = st.text_input('Fórmula química (ej. H2SO4, Ca(OH)2, Al2(SO4)3):', value='H2SO4')
+    with cm2:
+        g_muestra = st.number_input('Masa de muestra (g):', min_value=0.01, value=49.04)
+
+    conteo, err = analizar_formula(form_in)
+    if err:
+        st.error(err)
+    else:
+        filas = []
+        mm_tot = 0.0
+        for el, n in conteo.items():
+            ap = masas_dict[el] * n
+            mm_tot += ap
+            filas.append({'Elemento': f"{nombres_dict[el]} ({el})", 'Átomos': n, 'Masa Atómica': masas_dict[el], 'Aporte (g/mol)': round(ap, 3)})
+        df_c = pd.DataFrame(filas)
+        df_c['% en Masa'] = np.round((df_c['Aporte (g/mol)'] / mm_tot) * 100, 2)
+        k1, k2 = st.columns(2)
+        k1.metric('Masa Molar (MM)', f"{mm_tot:.3f} g/mol")
+        k2.metric('Moles en muestra', f"{(g_muestra / mm_tot):.4f} mol")
+        st.dataframe(df_c, use_container_width=True, hide_index=True)
+
+    st.divider()
+    st.markdown('#### 🔥 Simulador de Reactivo Limitante')
+    reacs = {
+        'H2SO4 + 2 NaOH → Na2SO4 + 2 H2O': (('H2SO4', 1, 98.079), ('NaOH', 2, 39.997), ('Na2SO4', 1, 142.04)),
+        'N2 + 3 H2 → 2 NH3': (('N2', 1, 28.014), ('H2', 3, 2.016), ('NH3', 2, 17.031)),
+        'C3H8 + 5 O2 → 3 CO2 + 4 H2O': (('C3H8', 1, 44.097), ('O2', 5, 31.998), ('CO2', 3, 44.009))
+    }
+    rsel = st.selectbox('Reacción balanceada:', list(reacs.keys()))
+    (r1n, r1c, r1m), (r2n, r2c, r2m), (p1n, p1c, p1m) = reacs[rsel]
+    s1, s2, s3 = st.columns(3)
+    with s1:
+        mr1 = st.slider(f'Masa {r1n} (g):', 1.0, 200.0, 50.0)
+    with s2:
+        mr2 = st.slider(f'Masa {r2n} (g):', 1.0, 200.0, 50.0)
+    with s3:
+        rend = st.slider('Rendimiento (%):', 10, 100, 85)
+
+    av1, av2 = (mr1 / r1m) / r1c, (mr2 / r2m) / r2c
+    if av1 < av2:
+        av = av1
+        rl = f'{r1n} (Limitante) | {r2n} (Exceso)'
+    else:
+        av = av2
+        rl = f'{r2n} (Limitante) | {r1n} (Exceso)'
+
+    u1, u2 = av * r1c * r1m, av * r2c * r2m
+    pteo = av * p1c * p1m
+    preal = pteo * (rend / 100.0)
+    st.info(f'🎯 **Resultado:** {rl} | **{p1n} Teórico:** {pteo:.2f} g | **{p1n} Real:** {preal:.2f} g')
+
+    df_b = pd.DataFrame({
+        'Especie': [r1n, r1n, r2n, r2n, p1n],
+        'Estado': ['Consumido', 'Sobrante', 'Consumido', 'Sobrante', 'Producto Real'],
+        'Gramos': [u1, max(0.0, mr1 - u1), u2, max(0.0, mr2 - u2), preal]
+    })
+    fig_rl = px.bar(df_b, x='Especie', y='Gramos', color='Estado', title='Balance de Masa<br><sub>Lic. Jesús Martín Ruiz González</sub>')
+    st.plotly_chart(fig_rl, use_container_width=True)
+
+with tab_sol:
+    st.subheader('Preparación de Soluciones y Diluciones')
+    op = st.radio('Operación:', ['Concentración (M, N, %)', 'Preparar desde Sólido', 'Dilución y Ácidos Comerciales'], horizontal=True)
+    if op == 'Concentración (M, N, %)':
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            fs = st.text_input('Soluto:', value='NaOH', key='sf1')
+            gs = st.number_input('Gramos soluto:', 0.01, 1000.0, 20.0)
+        with c2:
+            vml = st.number_input('Volumen solución (mL):', 1.0, 5000.0, 500.0)
+            den_s = st.number_input('Densidad (g/mL):', 0.5, 3.0, 1.02)
+        with c3:
+            eq = st.number_input('Equivalentes (θ):', 1, 6, 1)
+        cs, es = analizar_formula(fs)
+        if es:
+            st.error(es)
+        else:
+            mms = sum(masas_dict[e] * n for e, n in cs.items())
+            mol_s = (gs / mms) / (vml / 1000.0)
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric('Molaridad (M)', f'{mol_s:.4f} M')
+            m2.metric('Normalidad (N)', f'{(mol_s * eq):.4f} N')
+            m3.metric('% m/v', f'{((gs / vml) * 100):.2f} %')
+            m4.metric('% m/m', f'{((gs / (vml * den_s)) * 100):.2f} %')
+    elif op == 'Preparar desde Sólido':
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            fp = st.text_input('Reactivo sólido:', value='Na2CO3', key='sf2')
+        with c2:
+            md = st.number_input('Molaridad deseada (M):', 0.001, 10.0, 0.25)
+        with c3:
+            vd = st.number_input('Volumen balón (mL):', 10.0, 5000.0, 250.0)
+        cp, ep = analizar_formula(fp)
+        if ep:
+            st.error(ep)
+        else:
+            mmp = sum(masas_dict[e] * n for e, n in cp.items())
+            g_req = md * (vd / 1000.0) * mmp
+            st.success(f'⚖️ Pesa **{g_req:.3f} g** de **{fp}**, disuelve y enrasa a **{vd:.0f} mL**.')
+    else:
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            fa = st.text_input('Reactivo comercial:', value='HCl', key='sf3')
+        with c2:
+            pur = st.number_input('Pureza (% m/m):', 1.0, 100.0, 37.0)
+        with c3:
+            da = st.number_input('Densidad (g/mL):', 0.5, 3.0, 1.19)
+        with c4:
+            mo = st.number_input('Molaridad objetivo (M):', 0.01, 15.0, 0.5)
+        vo = st.number_input('Volumen a preparar (mL):', 10.0, 5000.0, 250.0)
+        ca, ea = analizar_formula(fa)
+        if ea:
+            st.error(ea)
+        else:
+            mma = sum(masas_dict[e] * n for e, n in ca.items())
+            mf = (pur * da * 10.0) / mma
+            vp = (mo * vo) / mf
+            st.metric('Molaridad del Frasco Concentrado', f'{mf:.2f} M')
+            st.warning(f'⚠️ Mide **{vp:.2f} mL** de **{fa}** concentrado y agrégalos **sobre agua destilada** hasta completar **{vo:.0f} mL**.')
+
+st.divider()
+st.caption('© 2026 QuimLab I | 🏛️ **UPTOS "Clodosbaldo Russián"** | Autoría: **Licenciado Jesús Martín Ruiz González**')
