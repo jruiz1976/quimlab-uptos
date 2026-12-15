@@ -184,12 +184,17 @@ def analizar_formula(formula_str):
         conteo[el] = conteo.get(el, 0) + (int(c) if c else 1)
     return conteo, None
 
-tab_guia, tab_tp, tab_esteq, tab_sol = st.tabs([
-    '📖 Guía y Teoría',
-    '⚛️ U1: Tabla Periódica',
-    '⚖️ U2: Estequiometría',
-    '🧪 U3: Soluciones'
-])
+st.divider()
+modulo_activo = st.radio(
+    '📌 Selecciona el Módulo de Trabajo:',
+    [
+        '📖 Guía y Teoría',
+        '⚛️ U1: Tabla Periódica y Enlaces',
+        '⚖️ U2: Estequiometría y Reactivo Limitante',
+        '🧪 U3: Soluciones y Diluciones (IUPAC)'
+    ]
+)
+st.divider()
 
 with tab_guia:
     st.subheader('Manual Teórico-Práctico de Química General — UPTOS')
