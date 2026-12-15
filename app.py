@@ -337,8 +337,7 @@ elif modulo_activo == '⚖️ U2: Estequiometría y Reactivo Limitante':
     fig_rl = px.bar(df_b, x='Especie', y='Gramos', color='Estado', title='Balance de Masa<br><sub>Lic. Jesús Martín Ruiz González</sub>')
     st.plotly_chart(fig_rl, use_container_width=True)
 
-
-	elif modulo_activo == '🧪 U3: Soluciones y Diluciones (IUPAC)':
+elif modulo_activo == '🧪 U3: Soluciones y Diluciones (IUPAC)':
     st.subheader('Preparación de Soluciones y Diluciones (Nomenclatura IUPAC)')
     st.caption('Alineado al Libro Verde de la IUPAC: Se emplea Concentración Molar / de Cantidad de Sustancia (c, en mol/L) en lugar de los términos obsoletos "molaridad" y "normalidad".')
     
