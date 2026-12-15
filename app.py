@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+import re
 
 st.set_page_config(
     page_title='QuimLab I - UPTOS Clodosbaldo Russián | Lic. Jesús Martín Ruiz González',
@@ -26,8 +27,7 @@ st.sidebar.info(
     '*Software Educativo de Química General*'
 )
 
-# --- BASE DE DATOS DE ELEMENTOS QUÍMICOS (IUPAC + PAULING + COORDENADAS TABLA PERIÓDICA) ---
-# (Z, Simbolo, Nombre, Masa, Grupo, Periodo, Categoria, Electronegatividad, Configuracion)
+# --- BASE DE DATOS DE ELEMENTOS QUÍMICOS (IUPAC + PAULING) ---
 elementos_data = [
     (1, 'H', 'Hidrógeno', 1.008, 1, 1, 'No metal', 2.20, '1s1'),
     (2, 'He', 'Helio', 4.0026, 18, 1, 'Gas noble', None, '1s2'),
@@ -138,169 +138,3 @@ elementos_data = [
     (107, 'Bh', 'Bohrio', 270.0, 7, 7, 'Metal de transición', None, '[Rn] 5f14 6d5 7s2'),
     (108, 'Hs', 'Hassio', 277.0, 8, 7, 'Metal de transición', None, '[Rn] 5f14 6d6 7s2'),
     (109, 'Mt', 'Meitnerio', 278.0, 9, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d7 7s2'),
-    (110, 'Ds', 'Darmstadtio', 281.0, 10, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d9 7s1'),
-    (111, 'Rg', 'Roentgenio', 282.0, 11, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d10 7s1'),
-    (112, 'Cn', 'Copernicio', 285.0, 12, 7, 'Metal de transición', None, '[Rn] 5f14 6d10 7s2'),
-    (113, 'Nh', 'Nihonio', 286.0, 13, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d10 7s2 7p1'),
-    (114, 'Fl', 'Flerovio', 289.0, 14, 7, 'Otros metales', None, '[Rn] 5f14 6d10 7s2 7p2'),
-    (115, 'Mc', 'Moscovio', 290.0, 15, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d10 7s2 7p3'),
-    (116, 'Lv', 'Livermorio', 293.0, 16, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d10 7s2 7p4'),
-    (117, 'Ts', 'Teneso', 294.0, 17, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d10 7s2 7p5'),
-    (118, 'Og', 'Oganesón', 294.0, 18, 7, 'Propiedades desconocidas', None, '[Rn] 5f14 6d10 7s2 7p6')
-]
-
-df_elem = pd.DataFrame(
-    elementos_data,
-    columns=['Z', 'Simbolo', 'Nombre', 'Masa_Atomica', 'Grupo', 'Periodo_Y', 'Categoria', 'Electronegatividad', 'Configuracion']
-)
-df_elem['Etiqueta_Select'] = df_elem['Z'].astype(str) + ' - ' + df_elem['Simbolo'] + ' (' + df_elem['Nombre'] + ')'
-df_elem['Periodo_Real'] = df_elem['Periodo_Y'].replace({9: '6 (Lantánido)', 10: '7 (Actínido)'})
-
-# Pestañas de QuimLab I
-tab_guia, tab_tp, tab_esteq, tab_sol = st.tabs([
-    '📖 Guía y Teoría',
-    '⚛️ U1: Tabla Periódica y Enlaces',
-    '⚖️ U2: Estequiometría (Paso 2)',
-    '🧪 U3: Soluciones (Paso 3)'
-])
-
-# ==========================================
-# PESTAÑA 0: GUÍA TEÓRICO-PRÁCTICA
-# ==========================================
-with tab_guia:
-    st.subheader('Manual Teórico-Práctico de Química General — UPTOS')
-    st.markdown(
-        'Bienvenido a **QuimLab I**, laboratorio virtual desarrollado para los estudiantes de la '
-        '**Universidad Politécnica Territorial del Oeste de Sucre "Clodosbaldo Russián" (UPTOS)** por el **Licenciado Jesús Martín Ruiz González**.'
-    )
-
-    with st.expander('📘 1. Fundamentos Teóricos: Tabla Periódica y Enlace Químico', expanded=True):
-        st.markdown('''
-        * **Número Atómico ($Z$):** Indica la cantidad de protones en el núcleo del átomo y define la identidad del elemento químico.
-        * **Masa Atómica ($u$ o $g/mol$):** Masa promedio ponderada de los isótopos de un elemento. Es la base para convertir gramos a moles ($n = \frac{m}{MM}$).
-        * **Propiedades Periódicas (Electronegatividad de Pauling):** Es la tendencia de un átomo a atraer hacia sí los electrones cuando forma un enlace químico. Aumenta de izquierda a derecha en un período y de abajo hacia arriba en un grupo (el Flúor es el más electronegativo: $3.98$).
-        * **Predicción del Tipo de Enlace Químico según Diferencia de Electronegatividad ($\Delta EN = |EN_A - EN_B|$):**
-          * **Enlace Covalente Apolar ($\Delta EN < 0.4$):** Compartición equitativa de electrones (ej. $H_2$, $Cl_2$, $C-H$).
-          * **Enlace Covalente Polar ($0.4 \leq \Delta EN < 1.7$):** Compartición desigual de electrones, generando polos parciales $\delta^+$ y $\delta^-$ (ej. $H_2O$, $HCl$).
-          * **Enlace Iónico ($\Delta EN \geq 1.7$):** Transferencia completa de electrones, generalmente entre un metal y un no metal, formando cationes y aniones (ej. $NaCl$, $CaO$).
-        ''')
-
-    with st.expander('🛠️ 2. Instructivo de Práctica Autónoma ("Hacer en casa, defender en clases")', expanded=False):
-        st.markdown('''
-        1. **Exploración Atómica (Pestaña U1):** Busca 3 elementos asignados por el profesor (un metal alcalino, un metal de transición y un halógeno), registra su masa atómica, configuración electrónica y ubicación (grupo y período).
-        2. **Laboratorio de Enlaces:** Utiliza el **Simulador de Enlace Químico** para evaluar las siguientes parejas: `(Na y Cl)`, `(H y O)`, `(C y H)` y `(Mg y O)`.
-        3. **Defensa en el Aula:** Anota el valor de $\Delta EN$ obtenido para cada pareja y prepárate para explicar en clase por qué tienen diferentes puntos de fusión y solubilidad en agua según su tipo de enlace.
-        ''')
-
-# ==========================================
-# PESTAÑA 1: TABLA PERIÓDICA Y ENLACES
-# ==========================================
-with tab_tp:
-    st.subheader('Explorador Interactivo de los 118 Elementos (IUPAC)')
-
-    # Tabla Periódica Interactiva Visual con Plotly
-    fig_tp = go.Figure()
-
-    categorias_unicas = df_elem['Categoria'].unique()
-    paleta = px.colors.qualitative.Set3
-
-    for idx_cat, cat in enumerate(categorias_unicas):
-        sub_df = df_elem[df_elem['Categoria'] == cat]
-        color_cat = paleta[idx_cat % len(paleta)]
-        fig_tp.add_trace(go.Scatter(
-            x=sub_df['Grupo'],
-            y=sub_df['Periodo_Y'],
-            mode='markers+text',
-            name=cat,
-            text=sub_df['Simbolo'],
-            textposition='middle center',
-            textfont=dict(size=10, color='black', family='Arial Black'),
-            marker=dict(size=26, symbol='square', color=color_cat, line=dict(width=1, color='#333333')),
-            customdata=np.stack((sub_df['Z'], sub_df['Nombre'], sub_df['Masa_Atomica'], sub_df['Electronegatividad'].fillna(0), sub_df['Configuracion']), axis=-1),
-            hovertemplate=(
-                '<b>%{customdata[1]} (%{text})</b><br>'
-                'Número Atómico (Z): %{customdata[0]}<br>'
-                'Masa Atómica: %{customdata[2]} g/mol<br>'
-                'Electronegatividad: %{customdata[3]}<br>'
-                'Configuración: %{customdata[4]}<extra></extra>'
-            )
-        ))
-
-    fig_tp.update_yaxes(
-        autorange='reversed',
-        tickvals=[1, 2, 3, 4, 5, 6, 7, 9, 10],
-        ticktext=['1', '2', '3', '4', '5', '6', '7', 'Lant.', 'Act.'],
-        title='Período',
-        showgrid=False
-    )
-    fig_tp.update_xaxes(
-        tickvals=list(range(1, 19)),
-        title='Grupo (IUPAC 1 - 18)',
-        showgrid=False
-    )
-    fig_tp.update_layout(
-        title='Tabla Periódica Interactiva de los Elementos<br><sub>UPTOS "Clodosbaldo Russián" | Lic. Jesús Martín Ruiz González</sub>',
-        height=520,
-        plot_bgcolor='rgba(245,247,250,0.6)',
-        legend=dict(orientation='h', yanchor='bottom', y=-0.35, xanchor='center', x=0.5)
-    )
-    st.plotly_chart(fig_tp, use_container_width=True)
-
-    st.divider()
-
-    # Ficha detallada de un elemento seleccionado
-    st.markdown('#### 🔍 Ficha Técnica de Elemento Químico')
-    elem_sel_label = st.selectbox('Selecciona o escribe el nombre/símbolo del elemento:', df_elem['Etiqueta_Select'], index=10)
-    fila_el = df_elem[df_elem['Etiqueta_Select'] == elem_sel_label].iloc[0]
-
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric('Número Atómico (Z)', f"{fila_el['Z']}")
-    c2.metric('Masa Atómica', f"{fila_el['Masa_Atomica']} g/mol")
-    c3.metric('Grupo / Período', f"{fila_el['Grupo']} / {fila_el['Periodo_Real']}")
-    en_txt = f"{fila_el['Electronegatividad']}" if pd.notna(fila_el['Electronegatividad']) else 'N/D (Gas Noble)'
-    c4.metric('Electronegatividad', en_txt)
-    c5.metric('Clasificación', f"{fila_el['Categoria']}")
-    st.info(f"**Configuración Electrónica de {fila_el['Nombre']} ({fila_el['Simbolo']}):** `{fila_el['Configuracion']}`")
-
-    st.divider()
-
-    # --- SIMULADOR DE ENLACE QUÍMICO ---
-    st.markdown('#### ⚡ Laboratorio Interactivo: Predictor de Enlace Químico (Pauling)')
-    col_e1, col_e2 = st.columns(2)
-    with col_e1:
-        el_a_label = st.selectbox('Selecciona el Elemento A:', df_elem['Etiqueta_Select'], index=10, key='enlace_a') # Na
-    with col_e2:
-        el_b_label = st.selectbox('Selecciona el Elemento B:', df_elem['Etiqueta_Select'], index=16, key='enlace_b') # Cl
-
-    el_a = df_elem[df_elem['Etiqueta_Select'] == el_a_label].iloc[0]
-    el_b = df_elem[df_elem['Etiqueta_Select'] == el_b_label].iloc[0]
-
-    if pd.isna(el_a['Electronegatividad']) or pd.isna(el_b['Electronegatividad']):
-        st.warning(f"⚠️ Uno de los elementos seleccionados (**{el_a['Nombre']}** o **{el_b['Nombre']}**) es un gas noble o elemento sintético sin valor definido de electronegatividad de Pauling (capa de valencia completa, baja reactividad).")
-    else:
-        delta_en = abs(float(el_a['Electronegatividad']) - float(el_b['Electronegatividad']))
-        
-        m_en1, m_en2, m_en3 = st.columns(3)
-        m_en1.metric(f"EN de {el_a['Simbolo']}", f"{el_a['Electronegatividad']}")
-        m_en2.metric(f"EN de {el_b['Simbolo']}", f"{el_b['Electronegatividad']}")
-        m_en3.metric("Diferencia (ΔEN)", f"{delta_en:.2f}")
-
-        if delta_en >= 1.7:
-            st.error(f"🧲 **Resultado: ENLACE IÓNICO ($\Delta EN = {delta_en:.2f} \geq 1.7$)** — Existe transferencia de electrones desde el elemento menos electronegativo hacia el más electronegativo, formando una red cristalina de cationes y aniones (sólido cristalino, alto punto de fusión, conduce electricidad fundido o en solución acuosa).")
-        elif delta_en >= 0.4:
-            mas_en = el_a['Simbolo'] if el_a['Electronegatividad'] > el_b['Electronegatividad'] else el_b['Simbolo']
-            st.warning(f"💧 **Resultado: ENLACE COVALENTE POLAR ($0.4 \leq \Delta EN = {delta_en:.2f} < 1.7$)** — Los electrones se comparten de forma desigual, generando un dipolo eléctrico con densidad de carga negativa ($\delta^-$) sobre **{mas_en}**.")
-        else:
-            st.success(f"⚖️ **Resultado: ENLACE COVALENTE APOLAR / NO POLAR ($\Delta EN = {delta_en:.2f} < 0.4$)** — Los electrones se comparten de manera prácticamente equitativa entre **{el_a['Simbolo']}** y **{el_b['Simbolo']}** (molécula simétrica sin polos marcados).")
-
-# ==========================================
-# PESTAÑAS SIGUIENTES (PASO 2 Y PASO 3)
-# ==========================================
-with tab_esteq:
-    st.info('🚧 **En construcción (Paso 2):** Aquí integraremos la Calculadora de Masa Molar automática, el Balanceador de Ecuaciones Químicas y el Simulador de Reactivo Limitante.')
-
-with tab_sol:
-    st.info('🚧 **En construcción (Paso 3):** Aquí integraremos el Laboratorio de Preparación de Soluciones (Molaridad, Normalidad, % m/m, % m/v y Diluciones C1V1 = C2V2).')
-
-st.divider()
-st.caption('© 2026 QuimLab I | 🏛️ **Universidad Politécnica Territorial del Oeste de Sucre "Clodosbaldo Russián" (UPTOS)** | Autoría y Diseño Pedagógico: **Licenciado Jesús Martín Ruiz González**')
